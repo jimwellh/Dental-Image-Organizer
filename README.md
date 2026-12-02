@@ -1,7 +1,7 @@
 # Dental-Image-Organizer
 
 Automated alignment, color matching, and collage generation for clinical intraoral photos.
-It runs locally on the dentist's Mac.
+It runs locally on the dentist's Mac or Windows PC.
 
 > **Status: early release (0.2.0).** Review processed images before relying on them, and
 > report problems in the issue tracker. See the
@@ -46,26 +46,118 @@ The only network access is:
 - an optional update check against PyPI;
 - updates that you start from the app.
 
-## Installation (macOS)
+## Installation
 
-Requires an Apple Silicon Mac with macOS 14 Sonoma or later. Installation is one command in
-Terminal:
+| | macOS | Windows |
+| --- | --- | --- |
+| Computer | Apple Silicon (M1 or later), macOS 14 Sonoma or later | 64-bit Windows 11 |
+| App icon | Added to `~/Applications` | None; start from PowerShell or your own shortcut |
+| Updates | **Update now** button in the app | One command in PowerShell |
+
+You need an internet connection to install. You do not need to install Python.
+
+### macOS
+
+1. **Check your Mac.** Open the Apple menu > **About This Mac**. The chip must be Apple M1 or
+   later, and macOS must be 14 or later. Intel Macs are not supported.
+2. **Open Terminal.** Press `Command` + `Space`, type `Terminal`, and press `Return`.
+3. **Run the installer.** Copy this line, paste it into Terminal, and press `Return`:
+
+   ```sh
+   curl -LsSf https://raw.githubusercontent.com/jimwellh/Dental-Image-Organizer/main/scripts/install.sh | sh
+   ```
+
+4. **Wait for it to finish.** The script installs [uv](https://docs.astral.sh/uv/) if it is
+   missing, installs the app, adds **Dental Image Organizer** to `~/Applications`, and opens it
+   in your browser.
+5. **Keep it in the Dock** (optional). While the app is open, right-click its Dock icon, then
+   choose **Options** > **Keep in Dock**.
+
+**Open it later:** click the Dock icon, or search for `Dental Image Organizer` with Spotlight.
+
+**Update:** when a new version is out, the app shows a banner with **Update now**. You can also
+run `uv tool upgrade dental-image-organizer` in Terminal, or run the installer again.
+
+**Uninstall:**
 
 ```sh
-curl -LsSf https://raw.githubusercontent.com/jimwellh/Dental-Image-Organizer/main/scripts/install.sh | sh
+dio uninstall-launcher && uv tool uninstall dental-image-organizer
 ```
 
-This installs the app with [uv](https://docs.astral.sh/uv/) (installing uv first if needed) and
-adds a **Dental Image Organizer** app to `~/Applications`, then opens it. No Python installation
-is required. To keep it in the Dock, right-click its Dock icon while it is open, then choose
-Options > Keep in Dock. You can also open it with Spotlight.
+If Terminal reports `command not found`, run `uv tool update-shell`, open a new Terminal window,
+and try again.
 
-**Update.** When a new version is out, the app shows a banner with **Update now**. The app checks
-PyPI for the newest version number once a day; turn this off in Settings. You can also update in
-Terminal with `uv tool upgrade dental-image-organizer`, or run the install command again.
+### Windows
 
-**Uninstall.** Run `dio uninstall-launcher && uv tool uninstall dental-image-organizer`. Your
-library (`~/DentalImageOrganizer`) is kept.
+1. **Open PowerShell.** Press the `Windows` key, type `PowerShell`, and press `Enter`.
+   Administrator rights are not needed.
+2. **Install uv**, the tool that installs the app:
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+3. **Close PowerShell and open it again**, so that it can find uv.
+4. **Install the app:**
+
+   ```powershell
+   uv tool install --python 3.12 dental-image-organizer
+   ```
+
+5. **Add the app to your PATH:**
+
+   ```powershell
+   uv tool update-shell
+   ```
+
+6. **Close PowerShell and open it again**, then check the installation. This prints the version
+   number:
+
+   ```powershell
+   dio --version
+   ```
+
+7. **Start the app:**
+
+   ```powershell
+   dio serve
+   ```
+
+   The app opens in your browser. Keep the PowerShell window open while you use it. To stop,
+   click **Quit** in the app.
+
+**Open it later:** open PowerShell and run `dio serve`. To start it without a window left open,
+run `dio serve --detach`.
+
+**Desktop shortcut** (optional):
+
+1. Right-click the desktop and choose **New** > **Shortcut**.
+2. Enter this as the location:
+   `%USERPROFILE%\.local\bin\dio.exe serve --detach`
+3. Click **Next**, name it `Dental Image Organizer`, and click **Finish**.
+
+**Update:** quit the app, then run:
+
+```powershell
+uv tool upgrade dental-image-organizer
+```
+
+**Uninstall:** quit the app, then run:
+
+```powershell
+uv tool uninstall dental-image-organizer
+```
+
+Delete the desktop shortcut if you made one.
+
+### First run (both systems)
+
+- The 9-photo composite needs an AI model (about 24 MB). The app asks for your consent before it
+  downloads it.
+- Your photo library is the `DentalImageOrganizer` folder in your home folder. Updating or
+  uninstalling the app keeps it.
+- The app closes itself after 30 idle minutes. Change this in **Settings**.
+- The app checks PyPI for a new version once a day. You can turn this off in **Settings**.
 
 ## Third-party model
 
@@ -115,7 +207,8 @@ curl -s -X POST -H "Origin: http://127.0.0.1:8765" http://127.0.0.1:8765/api/sys
 
 `dio serve --detach`, for the macOS launcher, starts the server in the background and returns
 once it answers. The server logs JSON lines to `dio.log` in the app's log folder (on macOS,
-`~/Library/Logs/DentalImageOrganizer`).
+`~/Library/Logs/DentalImageOrganizer`; on Windows,
+`%LOCALAPPDATA%\DentalImageOrganizer\Logs`).
 
 To work with a throw-away set of app folders instead of your own, set `DIO_APP_DIR`. Settings,
 data, cache, and logs then go to its `config`, `data`, `cache`, and `log` subfolders, and the
